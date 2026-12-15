@@ -9,7 +9,7 @@ description: 抖音账号矩阵数据源（只读）：关键词搜索、博主�
 description_zh: "抖音账号矩阵数据源（只读，无需登录你的抖音账号，不发布不点赞不评论，无风控封号问题）：对矩阵内多个账号逐个取公开数据，全部以结构化 JSON 输出，可汇总成统一看板或导入 Excel/BI 做横向对比。\n\n六类能力：①关键词搜索视频与图文，支持综合/最多点赞/最新排序及 1 天/7 天/半年时间范围；②用户与达人搜索，按关键词补全矩阵账号；③博主作品抓取，加 --limit 0 只取粉丝数/获赞数等互动数据；④单条作品详情：文案、播放、点赞、评论、收藏、分享、标签；⑤视频与图文评论抓取；⑥实时热榜约 50 条。\n\n矩阵口径：逐账号取同一字段，按账号分组对比粉丝、获赞、发布量与互动率，定位涨幅异常的账号。\n\n规模：按量 Token 单次最多 10000 条；包月视频/用户/作品最多 30 条、评论最多 50 条，超限返回 PLAN_LIMIT。仅需 Node.js 16.14+ 与 GUAIKEI_API_TOKEN，零依赖。"
 description_en: "Read-only Douyin account-matrix data source, no login, no ban risk. Run one command per account to get public Douyin data as structured JSON, then merge all accounts into one dashboard or Excel/BI sheet for direct comparison.\n\nCapabilities: 1) Keyword search over videos and image posts, sorted by relevance, likes or newest, with 1/7/180-day windows. 2) User and creator search to complete the matrix. 3) Creator post listing, plus interactions-only mode (--limit 0) for follower and like counts. 4) Post detail: caption, plays, likes, comments, collects, shares, tags. 5) Comment scraping for videos and image notes. 6) Real-time hot list of about 50 entries.\n\nMatrix workflow: pull the same fields for every account, group by account and compare followers, likes, posting volume and engagement to spot outliers.\n\nScale: pay-as-you-go up to 10,000 items per call; monthly plans cap search and posts at 30 items, comments at 50, then PLAN_LIMIT. Needs Node.js 16.14+ and GUAIKEI_API_TOKEN."
 license: MIT
-version: 1.5.3
+version: 1.5.4
 author: "新郑市怪奇信息技术工作室"
 metadata:
   openclaw:
@@ -70,7 +70,7 @@ metadata:
 | 销售 / 增长 | 按关键词在评论区挖高意向线索 | `search`→`comment`，再读 [customer-acquisition.md](references/customer-acquisition.md) |
 | 所有人 | 今天抖音在火什么 | `hot-cli.js` |
 
-**典型产出**：结构化 JSON（标题、作者、互动、链接、时间），可导入 Excel/BI 或交给 AI 做选题/竞品/舆情/评论区观点归纳。默认不落盘；需要留底时加 `--save` 或设 `GUAIKEI_ENABLE_LOG=1`（热榜除外，见 [faq.md](references/faq.md)）。
+**典型产出**：结构化 JSON（标题、作者、互动、链接、时间），可导入 Excel/BI 或交给 AI 做选题/竞品/舆情/评论区观点归纳。默认不落盘；需要留底时加 `--save` 或设 `GUAIKEI_ENABLE_LOG=1`（见 [faq.md](references/faq.md)）。
 
 **为什么用它**：无需登录抖音；零第三方依赖；按量单次最多 1 万条；stdout 纯 JSON、日志走 stderr。
 
@@ -87,7 +87,7 @@ metadata:
 | 已知博主的作品、粉丝数据 | `post-cli.js` | 主页链接或 `sec_uid` |
 | 某条视频/图文的评论（含痛点） | `comment-cli.js` | 视频链接或 `aweme_id` |
 | 某条视频/图文的详情、播放、文案 | `detail-cli.js` | 视频链接或 `aweme_id` |
-| 热搜、热榜 | `hot-cli.js` | 无参数 |
+| 热搜、热榜 | `hot-cli.js` | 可选 `--category`（默认 `default` 热点榜） |
 
 - 痛点 / 需求挖掘：仍用 `comment-cli`；**成功后必须读** [demand-mining.md](references/demand-mining.md)。
 - 获客 / 线索 / 截流：`search-cli`（常 `--sort 1`）→ `aweme_id` 跑 `comment-cli`；**成功后必须读** [customer-acquisition.md](references/customer-acquisition.md)。
@@ -106,6 +106,7 @@ node "<SKILL_ROOT>/src/douyin/post-cli.js" --url "https://www.douyin.com/user/MS
 node "<SKILL_ROOT>/src/douyin/comment-cli.js" --url "https://www.douyin.com/video/xxx" --limit 40
 node "<SKILL_ROOT>/src/douyin/detail-cli.js" --url "https://www.douyin.com/video/xxx"
 node "<SKILL_ROOT>/src/douyin/hot-cli.js"
+node "<SKILL_ROOT>/src/douyin/hot-cli.js" --category fun
 ```
 
 **Windows 双壳（同一条搜索；把 `<SKILL_ROOT>` 换成真实技能根）**：
@@ -129,7 +130,7 @@ node "<SKILL_ROOT>/src/douyin/search-cli.js" --json-args '{"keyword":"AI 教程"
 ## 5. 🔀 意图路由（按序命中即停）
 
 ```
-1. 热榜/热搜/今天什么火 → hot-cli
+1. 热榜/热搜/今天什么火 → hot-cli（没说哪一类就用默认热点榜 `default`）
 2. 获客+痛点同时出现 → 先追问（ask.md），禁止两边都做
 3. 获客/线索/截流/高意向 → search→comment；结束后读 customer-acquisition.md
 4. 评论/留言/痛点/需求挖掘 + 有视频 → comment-cli；痛点类结束后读 demand-mining.md
